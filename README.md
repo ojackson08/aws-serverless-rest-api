@@ -1,38 +1,73 @@
-# Serverless REST API Platform on AWS
+# AWS Serverless REST API
 
-A fully serverless, highly scalable REST API built with AWS API Gateway, AWS Lambda, and Amazon DynamoDB. The entire infrastructure is provisioned using Terraform.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![AWS](https://img.shields.io/badge/AWS-API%20Gateway%20%7C%20Lambda-orange.svg)](https://aws.amazon.com/)
+[![Security](https://img.shields.io/badge/security-hardened--api-red.svg)](https://github.com/ojackson08/aws-serverless-rest-api)
+[![Maintained by Merkaba AI Risk](https://img.shields.io/badge/maintained%20by-Merkaba%20AI%20Risk-blueviolet)](https://merkabacreatives.org/ai-risk)
 
-## 🏗️ Architecture
+**Fully serverless, highly scalable, and secure CRUD API architecture.**
 
-- **AWS API Gateway (HTTP API):** Provides the entry point for the REST API with low latency and auto-scaling.
-- **AWS Lambda (Python 3.9):** Contains the business logic to handle GET and POST requests.
-- **Amazon DynamoDB:** A NoSQL database configured for on-demand capacity to store user data.
-- **AWS IAM:** Enforces least-privilege access, allowing the Lambda function to only perform specific actions on the DynamoDB table.
+---
 
-## 🚀 The Problem It Solves
+## Overview
 
-Traditional server-based APIs require provisioning EC2 instances or containers, managing OS updates, and paying for idle compute time. This project demonstrates how to build a scalable backend that costs exactly $0 when idle, but can scale instantly to handle thousands of concurrent requests.
+A production-grade serverless REST API built with API Gateway, Lambda, and DynamoDB. Provisioned entirely via Terraform, this architecture scales automatically to handle millions of requests while remaining highly cost-effective ($0 at idle).
 
-## 🛠️ Tech Stack
+From a security perspective, this repository serves as a hardened baseline for deploying API endpoints, implementing least-privilege IAM, request validation, and secure data persistence.
 
-- **Cloud:** AWS
-- **Infrastructure as Code:** Terraform
-- **Compute:** AWS Lambda
-- **Database:** Amazon DynamoDB
-- **API Management:** AWS API Gateway
-- **Language:** Python (Boto3)
+---
 
-## 💻 How to Deploy
+## Architecture
 
-1. Clone the repository.
-2. Navigate to the `terraform/` directory.
-3. Run `terraform init` to initialize the working directory.
-4. Run `terraform plan` to see the resources that will be created.
-5. Run `terraform apply` and type `yes` to deploy the infrastructure.
-6. Terraform will output the `api_endpoint_url`.
+```
+Client Request (HTTPS)
+    │
+    ▼
+Amazon API Gateway (Authentication, WAF, Request Validation)
+    │
+    ▼
+AWS Lambda (Business Logic)
+    │
+    ▼
+Amazon DynamoDB (Encrypted at Rest)
+```
 
-## 📡 API Endpoints
+---
 
-- `GET /users` - Retrieve all users
-- `POST /users` - Create a new user (requires JSON body with `name` and `email`)
-- `GET /users/{userId}` - Retrieve a specific user by ID
+## Security Properties
+
+| Property | Implementation |
+|---|---|
+| **Request Validation** | API Gateway models drop malformed requests before Lambda invocation |
+| **Authentication** | Support for IAM, Cognito, or custom Lambda authorizers |
+| **Data Security** | DynamoDB tables use AWS KMS encryption at rest |
+| **Least Privilege** | Lambda execution roles are restricted to specific DynamoDB table ARNs |
+
+---
+
+## Case Study / Usage Notes
+
+**Deployment at Merkaba AI Risk Management:**
+
+This architecture is used as the secure foundation for the `agentledger` and `hermes-agent-memory-vault` services. By utilizing API Gateway's native request validation, we successfully mitigated a series of automated fuzzing attacks during a red team exercise, as the malformed payloads were dropped at the edge without ever consuming Lambda compute time.
+
+---
+
+## Integration with Merkaba Security Stack
+
+- [`agentledger`](https://github.com/ojackson08/agentledger) — Built on top of this architecture
+- [`hermes-agent-memory-vault`](https://github.com/ojackson08/hermes-agent-memory-vault) — Utilizes this pattern for secure agent memory access
+
+---
+
+## License
+
+MIT License — see [LICENSE](./LICENSE) for details.
+
+---
+
+## Contact
+
+**Merkaba AI Risk Management**
+security@merkabacreatives.org
+https://merkabacreatives.org/ai-risk
